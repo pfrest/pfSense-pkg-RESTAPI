@@ -19,7 +19,7 @@ class APIModelsBINDSyncRemoteHostTestCase extends TestCase {
             ipaddress: '127.0.0.1',
             syncport: '443',
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
         );
         $remote_host->create();
 

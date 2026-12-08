@@ -277,7 +277,7 @@ class APICoreEndpointTestCase extends TestCase {
     public function test_check_request_method(): void {
         # check_request_method() runs after authenticating, so we need to authenticate first
         $_SERVER['PHP_AUTH_USER'] = 'admin';
-        $_SERVER['PHP_AUTH_PW'] = 'pfsense';
+        $_SERVER['PHP_AUTH_PW'] = $this->env['PFREST_ADMIN_PASSWD'];
         $_SERVER['REMOTE_ADDR'] = '1.2.3.4';
 
         # Ensure the OPTIONS request method is always allowed
@@ -314,7 +314,7 @@ class APICoreEndpointTestCase extends TestCase {
     public function test_check_request_data(): void {
         # check_request_method() runs after authenticating, so we need to authenticate first
         $_SERVER['PHP_AUTH_USER'] = 'admin';
-        $_SERVER['PHP_AUTH_PW'] = 'pfsense';
+        $_SERVER['PHP_AUTH_PW'] = $this->env['PFREST_ADMIN_PASSWD'];
         $_SERVER['REMOTE_ADDR'] = '1.2.3.4';
 
         # Ensure the request data is correctly obtained and decoded
@@ -332,7 +332,7 @@ class APICoreEndpointTestCase extends TestCase {
     public function test_validate_endpoint_fields(): void {
         # check_request_method() runs after authenticating, so we need to authenticate first
         $_SERVER['PHP_AUTH_USER'] = 'admin';
-        $_SERVER['PHP_AUTH_PW'] = 'pfsense';
+        $_SERVER['PHP_AUTH_PW'] = $this->env['PFREST_ADMIN_PASSWD'];
         $_SERVER['REMOTE_ADDR'] = '1.2.3.4';
 
         # Ensure the request data is correctly obtained and decoded
@@ -361,7 +361,7 @@ class APICoreEndpointTestCase extends TestCase {
     public function test_process_request(): void {
         # check_request_method() runs after authenticating, so we need to authenticate first
         $_SERVER['PHP_AUTH_USER'] = 'admin';
-        $_SERVER['PHP_AUTH_PW'] = 'pfsense';
+        $_SERVER['PHP_AUTH_PW'] = $this->env['PFREST_ADMIN_PASSWD'];
         $_SERVER['REMOTE_ADDR'] = '1.2.3.4';
 
         # Mock an example POST request and ensure the response is correct
@@ -450,7 +450,7 @@ class APICoreEndpointTestCase extends TestCase {
             data: ['not_an_indexed_array' => 'not_an_indexed_array'],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         $resp = json_decode($json_resp);
@@ -466,7 +466,7 @@ class APICoreEndpointTestCase extends TestCase {
             ],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         $resp = json_decode($json_resp);
@@ -489,7 +489,7 @@ class APICoreEndpointTestCase extends TestCase {
             ],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
 
@@ -500,7 +500,7 @@ class APICoreEndpointTestCase extends TestCase {
             data: ['type' => 'network'],
             headers: ['Content-Type' => 'application/x-www-form-urlencoded'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         $resp = json_decode($json_resp);
@@ -516,7 +516,7 @@ class APICoreEndpointTestCase extends TestCase {
     public function test_check_acl(): void {
         # check_request_method() runs after authenticating, so we need to authenticate first
         $_SERVER['PHP_AUTH_USER'] = 'admin';
-        $_SERVER['PHP_AUTH_PW'] = 'pfsense';
+        $_SERVER['PHP_AUTH_PW'] = $this->env['PFREST_ADMIN_PASSWD'];
 
         # Mock the client's IP address as an IP that is not in the ACL
         $_SERVER['REMOTE_ADDR'] = '4.3.2.1';
@@ -556,7 +556,7 @@ class APICoreEndpointTestCase extends TestCase {
             ],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
 
@@ -566,7 +566,7 @@ class APICoreEndpointTestCase extends TestCase {
             method: 'GET',
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         $resp = json_decode($json_resp);
@@ -579,7 +579,7 @@ class APICoreEndpointTestCase extends TestCase {
             data: ['reverse' => true],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         $resp = json_decode($json_resp);
@@ -598,7 +598,7 @@ class APICoreEndpointTestCase extends TestCase {
             data: ['name' => 'host_alias', 'type' => 'host', 'address' => ['127.0.0.1']],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         $resp = json_decode($json_resp);
@@ -611,7 +611,7 @@ class APICoreEndpointTestCase extends TestCase {
             data: ['id' => 0, 'address' => ['127.0.0.2'], 'append' => true],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         $resp = json_decode($json_resp);
@@ -625,7 +625,7 @@ class APICoreEndpointTestCase extends TestCase {
             data: ['id' => 0],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         $resp = json_decode($json_resp);
@@ -644,7 +644,7 @@ class APICoreEndpointTestCase extends TestCase {
             data: ['name' => 'host_alias', 'type' => 'host', 'address' => ['127.0.0.1', '127.0.0.2', '127.0.0.3']],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         $resp = json_decode($json_resp);
@@ -657,7 +657,7 @@ class APICoreEndpointTestCase extends TestCase {
             data: ['id' => 0, 'address' => ['127.0.0.2'], 'remove' => true],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         $resp = json_decode($json_resp);
@@ -671,7 +671,7 @@ class APICoreEndpointTestCase extends TestCase {
             data: ['id' => 0],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         $resp = json_decode($json_resp);
@@ -694,7 +694,7 @@ class APICoreEndpointTestCase extends TestCase {
             ],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
 
@@ -705,7 +705,7 @@ class APICoreEndpointTestCase extends TestCase {
             data: ['all' => true],
             headers: ['Content-Type' => 'application/x-www-form-urlencoded'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         $resp = json_decode($json_resp);
@@ -764,7 +764,7 @@ class APICoreEndpointTestCase extends TestCase {
         $_SERVER['REQUEST_METHOD'] = 'GET';
         $_SERVER['HTTP_ACCEPT'] = 'application/octet-stream';
         $_SERVER['PHP_AUTH_USER'] = 'admin';
-        $_SERVER['PHP_AUTH_PW'] = 'pfsense';
+        $_SERVER['PHP_AUTH_PW'] = $this->env['PFREST_ADMIN_PASSWD'];
         $resp = $endpoint->process_request();
 
         # Ensure the response is JSON
@@ -782,7 +782,7 @@ class APICoreEndpointTestCase extends TestCase {
             data: ['sort_by' => 12345],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         # Ensure the response threw a ENDPOINT_SORT_BY_FIELD_INVALID_TYPE error
@@ -797,7 +797,7 @@ class APICoreEndpointTestCase extends TestCase {
             data: ['sort_by' => 'non_existent_field'],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
 
@@ -818,7 +818,7 @@ class APICoreEndpointTestCase extends TestCase {
             data: ['sort_by' => 'name', 'sort_order' => 12345],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         # Ensure the response threw a ENDPOINT_SORT_ORDER_FIELD_INVALID_TYPE error
@@ -833,7 +833,7 @@ class APICoreEndpointTestCase extends TestCase {
             data: ['sort_by' => 'name', 'sort_order' => 'unknown_sort_order'],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
 
@@ -854,7 +854,7 @@ class APICoreEndpointTestCase extends TestCase {
             data: ['sort_by' => 'name', 'sort_flags' => 12345],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         # Ensure the response threw a ENDPOINT_SORT_FLAGS_FIELD_INVALID_TYPE error
@@ -869,7 +869,7 @@ class APICoreEndpointTestCase extends TestCase {
             data: ['sort_by' => 'name', 'sort_flags' => 'unknown_sort_flags'],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
 
@@ -895,7 +895,7 @@ class APICoreEndpointTestCase extends TestCase {
             ],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
 
@@ -906,7 +906,7 @@ class APICoreEndpointTestCase extends TestCase {
             data: ['sort_by' => 'descr', 'sort_flags' => 'SORT_NATURAL'],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         $resp = json_decode($json_resp);
@@ -921,7 +921,7 @@ class APICoreEndpointTestCase extends TestCase {
      */
     public function test_dry_run_invalid_type(): void {
         $_SERVER['PHP_AUTH_USER'] = 'admin';
-        $_SERVER['PHP_AUTH_PW'] = 'pfsense';
+        $_SERVER['PHP_AUTH_PW'] = $this->env['PFREST_ADMIN_PASSWD'];
         $_SERVER['REMOTE_ADDR'] = '1.2.3.4';
         $_SERVER['REQUEST_METHOD'] = 'POST';
         $_SERVER['HTTP_CONTENT_TYPE'] = 'application/x-www-form-urlencoded';
@@ -937,7 +937,7 @@ class APICoreEndpointTestCase extends TestCase {
      */
     public function test_dry_run_rejected_on_get(): void {
         $_SERVER['PHP_AUTH_USER'] = 'admin';
-        $_SERVER['PHP_AUTH_PW'] = 'pfsense';
+        $_SERVER['PHP_AUTH_PW'] = $this->env['PFREST_ADMIN_PASSWD'];
         $_SERVER['REMOTE_ADDR'] = '1.2.3.4';
         $_SERVER['REQUEST_METHOD'] = 'GET';
         $_SERVER['HTTP_CONTENT_TYPE'] = 'application/x-www-form-urlencoded';
@@ -956,7 +956,7 @@ class APICoreEndpointTestCase extends TestCase {
      */
     public function test_dry_run_post_does_not_persist(): void {
         $_SERVER['PHP_AUTH_USER'] = 'admin';
-        $_SERVER['PHP_AUTH_PW'] = 'pfsense';
+        $_SERVER['PHP_AUTH_PW'] = $this->env['PFREST_ADMIN_PASSWD'];
         $_SERVER['REMOTE_ADDR'] = '1.2.3.4';
         $_SERVER['REQUEST_METHOD'] = 'POST';
         $_SERVER['HTTP_CONTENT_TYPE'] = 'application/x-www-form-urlencoded';
@@ -984,7 +984,7 @@ class APICoreEndpointTestCase extends TestCase {
      */
     public function test_dry_run_via_prefer_header(): void {
         $_SERVER['PHP_AUTH_USER'] = 'admin';
-        $_SERVER['PHP_AUTH_PW'] = 'pfsense';
+        $_SERVER['PHP_AUTH_PW'] = $this->env['PFREST_ADMIN_PASSWD'];
         $_SERVER['REMOTE_ADDR'] = '1.2.3.4';
         $_SERVER['REQUEST_METHOD'] = 'POST';
         $_SERVER['HTTP_CONTENT_TYPE'] = 'application/x-www-form-urlencoded';
