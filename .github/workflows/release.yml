@@ -20,8 +20,8 @@ permissions:
 
 jobs:
   release_pkg:
+    name: release_pkg (${{ matrix.PFSENSE_VERSION }})
     runs-on: self-hosted
-
     strategy:
       matrix:
         include:

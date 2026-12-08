@@ -16,8 +16,8 @@ env:
 
 jobs:
   build_pkg:
+    name: build_pkg (${{ matrix.FREEBSD_VERSION }})
     runs-on: self-hosted
-
     strategy:
       matrix:
         include:
@@ -52,6 +52,7 @@ jobs:
           path: pfSense-pkg-RESTAPI-${{ env.BUILD_VERSION }}-${{ matrix.FREEBSD_ID }}.pkg
 
   build_openapi:
+    name: build_openapi (${{ matrix.PFSENSE_VERSION }})
     runs-on: self-hosted
     needs: [build_pkg]
     strategy:
@@ -100,6 +101,7 @@ jobs:
           path: openapi-${{ matrix.PFSENSE_VERSION }}.json
 
   check_openapi:
+    name: check_openapi (${{ matrix.PFSENSE_VERSION }})
     runs-on: ubuntu-latest
     needs: [build_openapi]
     strategy:
@@ -126,9 +128,9 @@ jobs:
         run: ./node_modules/.bin/spectral lint openapi-${{ matrix.PFSENSE_VERSION }}.json/openapi-${{ matrix.PFSENSE_VERSION }}.json --fail-severity warn
 
   check_tests:
+    name: check_tests (${{ matrix.PFSENSE_VERSION }})
     runs-on: self-hosted
     needs: [build_openapi]
-
     strategy:
       matrix:
         include:
