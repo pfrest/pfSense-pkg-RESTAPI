@@ -177,7 +177,7 @@ jobs:
 
       - name: Run pfSense-pkg-RESTAPI tests
         run: |
-          ssh -o StrictHostKeyChecking=no -o LogLevel=quiet admin@${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org 'pfsense-restapi runtests'
+          ssh -o StrictHostKeyChecking=no -o LogLevel=quiet admin@${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org 'PFREST_ADMIN_PASSWD="${{ matrix.PFSENSE_PASS || 'pfsense' }}" pfsense-restapi runtests'
 
       - name: Teardown pfSense VM
         if: "${{ always() }}"
