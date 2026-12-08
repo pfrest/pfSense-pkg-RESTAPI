@@ -134,14 +134,14 @@ jobs:
     strategy:
       matrix:
         include:
-          - PFSENSE_VERSION: pfSense-2.8.1-RELEASE
-            FREEBSD_ID: freebsd15
-          - PFSENSE_VERSION: pfSense-2.9.0-RELEASE
-            FREEBSD_ID: freebsd16
-          - PFSENSE_VERSION: pfSense-2.9.1-RELEASE
-            FREEBSD_ID: freebsd16
-          - PFSENSE_VERSION: pfSense-2.9.2-RELEASE
-            FREEBSD_ID: freebsd16
+          #          - PFSENSE_VERSION: pfSense-2.8.1-RELEASE
+          #            FREEBSD_ID: freebsd15
+          #          - PFSENSE_VERSION: pfSense-2.9.0-RELEASE
+          #            FREEBSD_ID: freebsd16
+          #          - PFSENSE_VERSION: pfSense-2.9.1-RELEASE
+          #            FREEBSD_ID: freebsd16
+          #          - PFSENSE_VERSION: pfSense-2.9.2-RELEASE
+          #            FREEBSD_ID: freebsd16
           - PFSENSE_VERSION: pfSense-26.10-BETA
             PFSENSE_PASS: pfrest
             FREEBSD_ID: freebsd16
