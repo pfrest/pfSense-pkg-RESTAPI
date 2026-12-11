@@ -23,10 +23,7 @@ class APIModelsAPISettingsTestCase extends TestCase {
         $pkg_id = RESTAPISettings::get_pkg_id();
 
         # Ensure the installed package at this index is the restapi package
-        $this->assert_equals(
-            config_get_path("installedpackages/package/$pkg_id/name"),
-            "RESTAPI"
-        );
+        $this->assert_equals(config_get_path("installedpackages/package/$pkg_id/name"), 'RESTAPI');
 
         foreach ($test_api_settings->get_fields() as $field) {
             $this->assert_is_true(array_key_exists($field, RESTAPISettings::get_pkg_config()));
