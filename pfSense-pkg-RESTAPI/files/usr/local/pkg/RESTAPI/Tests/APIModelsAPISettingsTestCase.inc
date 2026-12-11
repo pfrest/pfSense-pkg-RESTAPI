@@ -20,10 +20,13 @@ class APIModelsAPISettingsTestCase extends TestCase {
      */
     public function test_get_api_config_and_id(): void {
         $test_api_settings = new RESTAPISettings();
+        $pkg_id = RESTAPISettings::get_pkg_id();
 
-        # Ensure the API config's ID was returned and ensure it is an integer
-        # Note: this assumes pfSense-pkg-RESTAPI is the only add-on package installed when this test runs.
-        $this->assert_equals(RESTAPISettings::get_pkg_id(), 0);
+        # Ensure the installed package at this index is the restapi package
+        $this->assert_equals(
+            config_get_path("installedpackages/package/$pkg_id/name"),
+            "RESTAPI"
+        );
 
         foreach ($test_api_settings->get_fields() as $field) {
             $this->assert_is_true(array_key_exists($field, RESTAPISettings::get_pkg_config()));
