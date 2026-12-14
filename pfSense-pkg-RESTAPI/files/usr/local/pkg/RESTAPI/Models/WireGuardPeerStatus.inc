@@ -30,7 +30,6 @@ class WireGuardPeerStatus extends Model {
         $this->many = true;
         $this->internal_callable = 'get_wireguard_status';
         $this->verbose_name = 'WireGuard Tunnel Status Peer';
-        $this->packages = ['pfSense-pkg-WireGuard'];
         $this->package_includes = [
             'wireguard/includes/wg_service.inc',
             'wireguard/includes/wg.inc',

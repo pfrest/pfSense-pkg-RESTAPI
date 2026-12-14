@@ -9,8 +9,6 @@ use RESTAPI\Models\Service;
 use RESTAPI\Models\WireGuardSettings;
 
 class APIModelsWireGuardSettingsTestCase extends TestCase {
-    public array $required_packages = ['pfSense-pkg-WireGuard'];
-
     /**
      * Checks that the `enable` field correctly enables the WireGuard service when `true` and stops the service
      * when `false`

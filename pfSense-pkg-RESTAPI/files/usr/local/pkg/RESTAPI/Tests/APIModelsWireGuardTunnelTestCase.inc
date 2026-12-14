@@ -9,8 +9,6 @@ use RESTAPI\Models\WireGuardSettings;
 use RESTAPI\Models\WireGuardTunnel;
 
 class APIModelsWireGuardTunnelTestCase extends TestCase {
-    public array $required_packages = ['pfSense-pkg-WireGuard'];
-
     /**
      * Ensures WireGuard is enabled before testing
      */

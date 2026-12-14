@@ -33,7 +33,6 @@ class WireGuardTunnel extends Model {
         $this->config_path = 'installedpackages/wireguard/tunnels/item';
         $this->verbose_name = 'WireGuard Tunnel';
         $this->subsystem = 'wireguard';
-        $this->packages = ['pfSense-pkg-WireGuard'];
         $this->package_includes = ['wireguard/includes/wg_service.inc', 'wireguard/includes/wg.inc'];
 
         # Set model fields

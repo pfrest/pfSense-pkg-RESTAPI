@@ -10,7 +10,6 @@ use RESTAPI\Core\Dispatcher;
  * Defines a Dispatcher for applying changes to the WireGuard configuration.
  */
 class WireGuardApplyDispatcher extends Dispatcher {
-    protected array $required_packages = ['pfSense-pkg-WireGuard'];
     protected array $package_includes = ['wireguard/includes/wg.inc', 'wireguard/includes/wg_service.inc'];
 
     /**

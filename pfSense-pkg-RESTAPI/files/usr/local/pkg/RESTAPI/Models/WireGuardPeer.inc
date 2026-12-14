@@ -33,7 +33,6 @@ class WireGuardPeer extends Model {
         $this->config_path = 'installedpackages/wireguard/peers/item';
         $this->verbose_name = 'WireGuard Peer';
         $this->subsystem = 'wireguard';
-        $this->packages = ['pfSense-pkg-WireGuard'];
         $this->package_includes = ['wireguard/includes/wg_service.inc', 'wireguard/includes/wg.inc'];
 
         # Set model fields

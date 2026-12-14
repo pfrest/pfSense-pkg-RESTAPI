@@ -4,7 +4,7 @@ namespace RESTAPI\Tests;
 
 use RESTAPI\Core\Dispatcher;
 use RESTAPI\Core\TestCase;
-use RESTAPI\Dispatchers\WireGuardApplyDispatcher;
+use RESTAPI\Dispatchers\HAProxyApplyDispatcher;
 use RESTAPI\Models\Package;
 use RESTAPI\Models\RESTAPISettings;
 
@@ -150,35 +150,6 @@ class APICoreDispatcherTestCase extends TestCase {
     }
 
     /**
-     * Checks that Dispatchers with $required_packages must have the listed packages installed before use.
-     */
-    public function check_required_packages(): void {
-        # Ensure an error is thrown if a Dispatcher is constructed without all required packages installed
-        $this->assert_throws_response(
-            response_id: 'DISPATCHER_MISSING_REQUIRED_PACKAGE',
-            code: 424,
-            callable: function () {
-                # Use the WireGuardApplyDispatcher to test this as it requires pfSense-pkg-WireGuard.
-                new WireGuardApplyDispatcher();
-            },
-        );
-
-        # Install the required package and ensure the error is no longer thrown when constructed
-        $package = new Package(name: 'pfSense-pkg-WireGuard');
-        $package->create();
-        $this->assert_does_not_throw(
-            callable: function () {
-                # Use the WireGuardApplyDispatcher to test this as it requires pfSense-pkg-WireGuard.
-                $dispatcher = new WireGuardApplyDispatcher();
-                $dispatcher->spawn_process();
-            },
-        );
-
-        # Remove the installed package
-        $package->delete();
-    }
-
-    /**
      * Checks that a Dispatcher requiring a package that is not installed throws DISPATCHER_MISSING_REQUIRED_PACKAGE
      * when the `allow_development_packages` setting is disabled (default).
      */
@@ -257,6 +228,44 @@ class APICoreDispatcherTestCase extends TestCase {
         # Restore the setting to its original value
         $settings->allow_development_packages->value = false;
         $settings->update(apply: false);
+    }
+
+    /**
+     * Checks the required package behavior using the HAProxy apply dispatcher.
+     */
+    public function test_check_required_packages(): void {
+        $this->check_required_packages();
+    }
+
+    /**
+     * Checks that Dispatchers with $required_packages must have the listed packages installed before use.
+     */
+    public function check_required_packages(): void {
+        # Ensure an error is thrown if a Dispatcher is constructed without all required packages installed
+        $this->assert_throws_response(
+            response_id: 'DISPATCHER_MISSING_REQUIRED_PACKAGE',
+            code: 424,
+            callable: function () {
+                $dispatcher = new HAProxyApplyDispatcher(async: false);
+                $dispatcher->process();
+            },
+        );
+
+        # Install the required package and ensure the error is no longer thrown when constructed
+        $package = new Package(name: 'pfSense-pkg-haproxy');
+        $package->create();
+
+        try {
+            $this->assert_does_not_throw(
+                callable: function () {
+                    $dispatcher = new HAProxyApplyDispatcher(async: false);
+                    $dispatcher->process();
+                },
+            );
+        } finally {
+            # Remove the installed package
+            $package->delete();
+        }
     }
 }
 

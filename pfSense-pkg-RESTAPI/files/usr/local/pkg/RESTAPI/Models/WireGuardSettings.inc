@@ -28,7 +28,6 @@ class WireGuardSettings extends Model {
         $this->config_path = 'installedpackages/wireguard/config/0'; // pfSense parses path as indexed array?
         $this->subsystem = 'wireguard';
         $this->verbose_name = 'WireGuard Settings';
-        $this->packages = ['pfSense-pkg-WireGuard'];
         $this->package_includes = ['wireguard/includes/wg_service.inc', 'wireguard/includes/wg.inc'];
 
         # Set model fields
