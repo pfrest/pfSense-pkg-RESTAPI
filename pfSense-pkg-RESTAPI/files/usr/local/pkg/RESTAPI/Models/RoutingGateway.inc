@@ -432,30 +432,14 @@ class RoutingGateway extends Model {
         }
 
         # Call the pfSense `save_gateway()` function with the internal data of the gateway to create.
-        save_gateway($internal_values);
+        save_gateway($internal_values, json: false);
     }
 
     /**
      * Define steps to update this RoutingGateway object internally.
      */
     public function _update() {
-        # Variables
-        $internal_values = $this->to_internal();
-
-        # There's an inconsistency where `save_gateway()` expects bool values as `yes` but stores them as empty
-        # strings. To accommodate this, change true bool values to `yes` beforehand.
-        foreach ($internal_values as $internal_name => $internal_value) {
-            # Check if this is a BooleanField
-            if (
-                $this->$internal_name->type === 'boolean' and
-                $internal_value === $this->$internal_name->indicates_true
-            ) {
-                $internal_values[$internal_name] = 'yes';
-            }
-        }
-
-        # Call the pfSense `save_gateway()` function with the internal data of the gateway to update and its ID.
-        save_gateway($internal_values, $this->id);
+        $this->_create();
     }
 
     /**
