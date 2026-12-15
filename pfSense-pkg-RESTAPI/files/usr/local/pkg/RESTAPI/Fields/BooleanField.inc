@@ -123,8 +123,8 @@ class BooleanField extends RESTAPI\Core\Field {
      * @return bool The field value in its representation form.
      */
     protected function _from_internal(mixed $internal_value): bool {
-        # Check if the string matches our `indicates_true` value, if so, set this value as true.
-        if ($internal_value === $this->indicates_true) {
+        # Check if the string matches our `indicates_true` value or literal true, if so, set this value as true.
+        if ($internal_value === $this->indicates_true or $internal_value === true) {
             return true;
         }
 
