@@ -730,7 +730,26 @@ class Model {
     public static function del_config(string $path): mixed {
         # Clear the object cache for this Model class since config is being modified
         self::clear_model_cache();
-        return config_del_path(self::normalize_config_path($path));
+        $path = self::normalize_config_path($path);
+        $result = config_del_path($path);
+
+        # pfSense's ControllerConfig remembers deleted list indexes for the life of the PHP process and treats any later
+        # access to those indexes as invalid (e.g. `ca/0` after deleting `ca/0`). Since the API reuses indexes after
+        # deletions, clear that tracking by re-setting the parent list, which the controller has already compacted.
+        $path_keys = explode('/', $path);
+        if (count($path_keys) > 1 && ctype_digit((string) end($path_keys))) {
+            $list_path = implode('/', array_slice($path_keys, 0, -1));
+            $list = config_get_path($list_path);
+            if (is_array($list) && !empty($list)) {
+                config_set_path($list_path, $list);
+            } else {
+                # The controller drops emptied lists. Re-create then delete the list to reset the tracking.
+                config_set_path($list_path, []);
+                config_del_path($list_path);
+            }
+        }
+
+        return $result;
     }
 
     /**

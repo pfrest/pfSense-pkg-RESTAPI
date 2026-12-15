@@ -1516,4 +1516,172 @@ class APICoreModelTestCase extends RESTAPI\Core\TestCase {
         # Cleanup DNSResolverHostOverrides
         $overrides->delete_all();
     }
+
+    /**
+     * @var string Scratch config path used by the del_config() tests.
+     */
+    const DEL_CONFIG_BASE_PATH = 'restapi_test_del_config';
+
+    /**
+     * Checks that an index can be reused after it was deleted from a list that still has other elements. On pfSense
+     * versions using the config controller, deleted list indexes are otherwise tracked for the life of the PHP process.
+     */
+    public function test_del_config_reuse_index_after_delete_non_empty_list(): void {
+        $path = self::DEL_CONFIG_BASE_PATH . '/item';
+        Model::set_config($path, [['a' => '1'], ['a' => '2']]);
+
+        Model::del_config("$path/0");
+
+        # The controller compacts the list, so the remaining element is now at index 0
+        $this->assert_equals(Model::get_config($path), [['a' => '2']]);
+
+        # Writing to the next available index must succeed
+        Model::set_config("$path/1", ['a' => '3']);
+        $this->assert_equals(Model::get_config($path), [['a' => '2'], ['a' => '3']]);
+        Model::del_config(self::DEL_CONFIG_BASE_PATH);
+    }
+
+    /**
+     * Checks that index 0 can be reused after the last element of a list was deleted.
+     */
+    public function test_del_config_reuse_index_after_delete_last_element(): void {
+        $path = self::DEL_CONFIG_BASE_PATH . '/item';
+        Model::set_config($path, [['a' => '1']]);
+
+        Model::del_config("$path/0");
+        $this->assert_is_empty(Model::get_config($path, []));
+
+        Model::set_config("$path/0", ['a' => '2']);
+        $this->assert_equals(Model::get_config($path), [['a' => '2']]);
+        Model::del_config(self::DEL_CONFIG_BASE_PATH);
+    }
+
+    /**
+     * Checks that deleting from the middle of a list keeps the remaining elements in order and reusable.
+     */
+    public function test_del_config_delete_middle_element(): void {
+        $path = self::DEL_CONFIG_BASE_PATH . '/item';
+        Model::set_config($path, [['a' => '1'], ['a' => '2'], ['a' => '3']]);
+
+        Model::del_config("$path/1");
+        $this->assert_equals(Model::get_config($path), [['a' => '1'], ['a' => '3']]);
+
+        Model::set_config("$path/2", ['a' => '4']);
+        $this->assert_equals(Model::get_config($path), [['a' => '1'], ['a' => '3'], ['a' => '4']]);
+        Model::del_config(self::DEL_CONFIG_BASE_PATH);
+    }
+
+    /**
+     * Checks that repeatedly deleting and re-creating the same index works every time.
+     */
+    public function test_del_config_repeated_delete_and_create_cycles(): void {
+        $path = self::DEL_CONFIG_BASE_PATH . '/item';
+        foreach (range(1, 5) as $cycle) {
+            Model::set_config("$path/0", ['a' => (string) $cycle]);
+            $this->assert_equals(Model::get_config($path), [['a' => (string) $cycle]]);
+            Model::del_config("$path/0");
+            $this->assert_is_empty(Model::get_config($path, []));
+        }
+        Model::del_config(self::DEL_CONFIG_BASE_PATH);
+    }
+
+    /**
+     * Checks that deleting every element one by one (always index 0) and then re-adding works.
+     */
+    public function test_del_config_delete_all_elements_sequentially(): void {
+        $path = self::DEL_CONFIG_BASE_PATH . '/item';
+        Model::set_config($path, [['a' => '1'], ['a' => '2'], ['a' => '3']]);
+
+        foreach (range(1, 3) as $ignored) {
+            Model::del_config("$path/0");
+        }
+        $this->assert_is_empty(Model::get_config($path, []));
+
+        Model::set_config("$path/0", ['a' => '4']);
+        Model::set_config("$path/1", ['a' => '5']);
+        $this->assert_equals(Model::get_config($path), [['a' => '4'], ['a' => '5']]);
+        Model::del_config(self::DEL_CONFIG_BASE_PATH);
+    }
+
+    /**
+     * Checks that deleting an element from a list nested in another list works and does not disturb the outer list.
+     */
+    public function test_del_config_nested_list_delete(): void {
+        $path = self::DEL_CONFIG_BASE_PATH . '/outer';
+        Model::set_config($path, [
+            ['name' => 'x', 'row' => [['v' => '1'], ['v' => '2']]],
+            ['name' => 'y', 'row' => [['v' => '3']]],
+        ]);
+
+        Model::del_config("$path/0/row/0");
+        $this->assert_equals(Model::get_config("$path/0/row"), [['v' => '2']]);
+        Model::set_config("$path/0/row/1", ['v' => '9']);
+        $this->assert_equals(Model::get_config("$path/0/row"), [['v' => '2'], ['v' => '9']]);
+
+        # The sibling element must be untouched
+        $this->assert_equals(Model::get_config("$path/1"), ['name' => 'y', 'row' => [['v' => '3']]]);
+        Model::del_config(self::DEL_CONFIG_BASE_PATH);
+    }
+
+    /**
+     * Checks that deleting a non-list (associative) key removes only that key and leaves its siblings intact.
+     */
+    public function test_del_config_delete_non_numeric_key(): void {
+        $path = self::DEL_CONFIG_BASE_PATH . '/assoc';
+        Model::set_config($path, ['keep' => 'yes', 'drop' => 'no']);
+
+        Model::del_config("$path/drop");
+        $this->assert_equals(Model::get_config($path), ['keep' => 'yes']);
+        Model::del_config(self::DEL_CONFIG_BASE_PATH);
+    }
+
+    /**
+     * Checks that deleting an index that does not exist does not throw or modify the existing elements.
+     */
+    public function test_del_config_delete_nonexistent_index(): void {
+        $path = self::DEL_CONFIG_BASE_PATH . '/item';
+        Model::set_config($path, [['a' => '1']]);
+
+        $this->assert_does_not_throw(callable: function () use ($path) {
+            Model::del_config("$path/5");
+        });
+        $this->assert_equals(Model::get_config($path), [['a' => '1']]);
+
+        # Deleting from a list that does not exist at all must also be safe
+        $this->assert_does_not_throw(callable: function () {
+            Model::del_config(self::DEL_CONFIG_BASE_PATH . '/missing/0');
+        });
+        Model::del_config(self::DEL_CONFIG_BASE_PATH);
+    }
+
+    /**
+     * Checks that list values are not altered by the list reset that follows a delete.
+     */
+    public function test_del_config_delete_preserves_remaining_values(): void {
+        $path = self::DEL_CONFIG_BASE_PATH . '/item';
+        $expected = ['a' => '1', 'enable' => '', 'nested' => ['k' => 'v']];
+        Model::set_config($path, [['a' => '0'], $expected]);
+
+        Model::del_config("$path/0");
+        $this->assert_equals(Model::get_config("$path/0"), $expected);
+        Model::del_config(self::DEL_CONFIG_BASE_PATH);
+    }
+
+    /**
+     * Checks that real Model objects can be created at a previously deleted index in the same process.
+     */
+    public function test_del_config_model_create_after_delete(): void {
+        foreach (['restapi_del_a', 'restapi_del_b'] as $name) {
+            $alias = new FirewallAlias(data: ['name' => $name, 'type' => 'host', 'address' => []]);
+            $alias->create();
+            $alias->delete();
+        }
+
+        # Create after the deletions and ensure the object is retrievable
+        $alias = new FirewallAlias(data: ['name' => 'restapi_del_c', 'type' => 'host', 'address' => []]);
+        $alias->create();
+        $this->assert_is_true(FirewallAlias::query(name: 'restapi_del_c')->exists());
+        $this->assert_is_false(FirewallAlias::query(name: 'restapi_del_a')->exists());
+        $alias->delete();
+    }
 }
