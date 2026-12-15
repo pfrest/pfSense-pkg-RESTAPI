@@ -1642,15 +1642,19 @@ class APICoreModelTestCase extends RESTAPI\Core\TestCase {
         $path = self::DEL_CONFIG_BASE_PATH . '/item';
         Model::set_config($path, [['a' => '1']]);
 
-        $this->assert_does_not_throw(callable: function () use ($path) {
-            Model::del_config("$path/5");
-        });
+        $this->assert_does_not_throw(
+            callable: function () use ($path) {
+                Model::del_config("$path/5");
+            },
+        );
         $this->assert_equals(Model::get_config($path), [['a' => '1']]);
 
         # Deleting from a list that does not exist at all must also be safe
-        $this->assert_does_not_throw(callable: function () {
-            Model::del_config(self::DEL_CONFIG_BASE_PATH . '/missing/0');
-        });
+        $this->assert_does_not_throw(
+            callable: function () {
+                Model::del_config(self::DEL_CONFIG_BASE_PATH . '/missing/0');
+            },
+        );
         Model::del_config(self::DEL_CONFIG_BASE_PATH);
     }
 
