@@ -171,11 +171,10 @@ class APIModelsUserGroupTestCase extends TestCase {
     public function test_read_performance_with_many_members(): void {
         # Mock creating many users by direct config assignment
         foreach (range(1, 1000) as $idx) {
-            global $config;
-            $config['system']['user'][] = [
-                'name' => "testuser$idx",
-                'uid' => 3000 + $idx,
-            ];
+            config_set_path(
+                "system/user/$idx",
+                ['name' => "testuser$idx", 'uid' => 3000 + $idx]
+            );
         }
 
         # Create a UserGroup with many members
