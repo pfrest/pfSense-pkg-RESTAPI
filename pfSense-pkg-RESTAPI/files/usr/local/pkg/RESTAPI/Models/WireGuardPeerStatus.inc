@@ -129,7 +129,7 @@ class WireGuardPeerStatus extends Model {
         $tunnels = (new WireGuardTunnelStatus())->get_internal_objects();
 
         foreach ($tunnels as $tunnel) {
-            $peers = $peers + $tunnel['peers'];
+            $peers = array_merge($peers, $tunnel['peers']);
         }
 
         return $peers;
