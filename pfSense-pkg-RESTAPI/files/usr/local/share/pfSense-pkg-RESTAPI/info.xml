@@ -25,6 +25,7 @@
             <expose_sensitive_fields>disabled</expose_sensitive_fields>
             <override_sensitive_fields></override_sensitive_fields>
             <allow_pre_releases>disabled</allow_pre_releases>
+            <allow_development_packages>disabled</allow_development_packages>
             <allowed_interfaces></allowed_interfaces>
             <represent_interfaces_as>id</represent_interfaces_as>
             <auth_methods>BasicAuth</auth_methods>

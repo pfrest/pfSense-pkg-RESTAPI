@@ -41,7 +41,7 @@ class APIEndpointsGraphQLEndpointTestCase extends TestCase {
             data: ['query' => '{ readSystemHostname { hostname domain } }'],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         $resp = json_decode($json_resp, associative: true);

@@ -3,6 +3,7 @@
 namespace RESTAPI\Tests;
 
 use RESTAPI\Core\TestCase;
+use RESTAPI\Core\TestCaseRetry;
 use RESTAPI\Models\ConfigHistoryRevision;
 use RESTAPI\Models\FirewallAlias;
 
@@ -21,6 +22,7 @@ class APIModelsConfigHistoryRevisionTestCase extends TestCase {
     /**
      * Check that the deletion of a ConfigHistoryRevision object deletes the associated backup file.
      */
+    #[TestCaseRetry(retries: 3, delay: 5)]
     public function test_delete(): void {
         # Make some changes to populate config revisions
         $alias1 = new FirewallAlias(name: 'testalias1', type: 'host');

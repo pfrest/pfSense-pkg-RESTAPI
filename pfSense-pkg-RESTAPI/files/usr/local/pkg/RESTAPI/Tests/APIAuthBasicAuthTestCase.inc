@@ -12,7 +12,7 @@ class APIAuthBasicAuthTestCase extends TestCase {
     public function test_authenticate(): void {
         # Simulate a client submitting valid basic auth credentials
         $_SERVER['PHP_AUTH_USER'] = 'admin';
-        $_SERVER['PHP_AUTH_PW'] = 'pfsense';
+        $_SERVER['PHP_AUTH_PW'] = $this->env['PFREST_ADMIN_PASSWD'];
         $auth = new BasicAuth();
         $this->assert_is_true($auth->authenticate());
 
@@ -39,10 +39,10 @@ class APIAuthBasicAuthTestCase extends TestCase {
         $auth = new BasicAuth();
         $this->assert_is_false($auth->is_requested());
         $_SERVER['PHP_AUTH_USER'] = null;
-        $_SERVER['PHP_AUTH_PW'] = 'pfsense';
+        $_SERVER['PHP_AUTH_PW'] = $this->env['PFREST_ADMIN_PASSWD'];
         $this->assert_is_false($auth->is_requested());
         $_SERVER['PHP_AUTH_USER'] = 'admin';
-        $_SERVER['PHP_AUTH_PW'] = 'pfsense';
+        $_SERVER['PHP_AUTH_PW'] = $this->env['PFREST_ADMIN_PASSWD'];
         $this->assert_is_true($auth->is_requested());
     }
 }

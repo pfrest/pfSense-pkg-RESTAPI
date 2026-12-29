@@ -39,7 +39,7 @@ class APIEndpointsSystemRESTAPISettingsSyncEndpointTestCase extends TestCase {
             data: ['sync_data' => json_encode(RESTAPISettings::get_pkg_config())],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         $resp = json_decode($json_resp);
@@ -61,7 +61,7 @@ class APIEndpointsSystemRESTAPISettingsSyncEndpointTestCase extends TestCase {
             data: ['sync_data' => 'not valid json'],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         $resp = json_decode($json_resp);
@@ -79,7 +79,7 @@ class APIEndpointsSystemRESTAPISettingsSyncEndpointTestCase extends TestCase {
             data: ['sync_data' => json_encode(RESTAPISettings::get_pkg_config())],
             headers: ['Content-Type' => 'application/json'],
             username: 'admin',
-            password: 'pfsense',
+            password: $this->env['PFREST_ADMIN_PASSWD'],
             validate_certs: false,
         );
         $resp = json_decode($json_resp);

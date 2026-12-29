@@ -23,7 +23,6 @@ class WireGuardPeerAllowedIP extends Model {
         $this->parent_model_class = 'WireGuardPeer';
         $this->config_path = 'allowedips/row';
         $this->verbose_name = 'WireGuard Peer Allowed IP';
-        $this->packages = ['pfSense-pkg-WireGuard'];
         $this->package_includes = ['wireguard/includes/wg_service.inc', 'wireguard/includes/wg.inc'];
         $this->unique_together_fields = ['address', 'mask'];
 

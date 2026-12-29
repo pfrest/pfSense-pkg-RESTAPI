@@ -8,8 +8,6 @@ use RESTAPI\Models\WireGuardPeer;
 use RESTAPI\Models\WireGuardSettings;
 
 class APIModelsWireGuardApplyTestCase extends TestCase {
-    public array $required_packages = ['pfSense-pkg-WireGuard'];
-
     /**
      * Ensures WireGuard is enabled before testing
      */

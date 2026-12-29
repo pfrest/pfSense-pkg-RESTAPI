@@ -30,7 +30,6 @@ class WireGuardPeerStatus extends Model {
         $this->many = true;
         $this->internal_callable = 'get_wireguard_status';
         $this->verbose_name = 'WireGuard Tunnel Status Peer';
-        $this->packages = ['pfSense-pkg-WireGuard'];
         $this->package_includes = [
             'wireguard/includes/wg_service.inc',
             'wireguard/includes/wg.inc',
@@ -129,7 +128,7 @@ class WireGuardPeerStatus extends Model {
         $tunnels = (new WireGuardTunnelStatus())->get_internal_objects();
 
         foreach ($tunnels as $tunnel) {
-            $peers = $peers + $tunnel['peers'];
+            $peers = array_merge($peers, $tunnel['peers']);
         }
 
         return $peers;

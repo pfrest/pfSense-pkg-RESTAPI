@@ -20,12 +20,12 @@ class APIModelsWebGUISettingsTestCase extends TestCase {
      */
     public function test_can_update_webgui_port(): void {
         # Update the webgui port
-        $webgui = new WebGUISettings(port: '8443', async: false);
+        $webgui = new WebGUISettings(port: '18443', async: false);
         $webgui->update();
 
         # Ensure nginx is now listening on the new port
         $nginx_conf = file_get_contents('/var/etc/nginx-webConfigurator.conf');
-        $this->assert_str_contains($nginx_conf, 'listen 8443');
+        $this->assert_str_contains($nginx_conf, 'listen 18443');
 
         # Update the webgui port
         $webgui = new WebGUISettings(port: '443', async: false);
@@ -41,12 +41,12 @@ class APIModelsWebGUISettingsTestCase extends TestCase {
      */
     public function test_can_update_webgui_protocol(): void {
         # Update the webgui protocol
-        $webgui = new WebGUISettings(protocol: 'http', port: '8080', async: false);
+        $webgui = new WebGUISettings(protocol: 'http', port: '18080', async: false);
         $webgui->update();
 
         # Ensure nginx is now listening for the new protocol
         $nginx_conf = file_get_contents('/var/etc/nginx-webConfigurator.conf');
-        $this->assert_str_contains($nginx_conf, 'listen 8080;');
+        $this->assert_str_contains($nginx_conf, 'listen 18080;');
 
         # Update the webgui protocol
         $webgui = new WebGUISettings(protocol: 'https', port: '443', async: false);

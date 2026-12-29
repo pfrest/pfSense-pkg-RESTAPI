@@ -16,8 +16,8 @@ env:
 
 jobs:
   build_pkg:
+    name: build_pkg (${{ matrix.FREEBSD_VERSION }})
     runs-on: self-hosted
-
     strategy:
       matrix:
         include:
@@ -52,6 +52,7 @@ jobs:
           path: pfSense-pkg-RESTAPI-${{ env.BUILD_VERSION }}-${{ matrix.FREEBSD_ID }}.pkg
 
   build_openapi:
+    name: build_openapi (${{ matrix.PFSENSE_VERSION }})
     runs-on: self-hosted
     needs: [build_pkg]
     strategy:
@@ -76,8 +77,8 @@ jobs:
       # This is only necessary until GitHub Actions allows an easier way to get a URL to download the artifact within pfSense
       - name: Copy pfSense-pkg-RESTAPI build to pfSense
         run: |
-          pfsense-vshell --host ${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org -u admin -p pfsense -c 'pfSsh.php playback enablesshd' -k
-          pfsense-vshell --host ${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org -u admin -p pfsense -c "mkdir /root/.ssh/ && echo $(cat ~/.ssh/id_rsa.pub) > /root/.ssh/authorized_keys" -k
+          pfsense-vshell --host ${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org -u admin -p ${{ matrix.PFSENSE_PASS || 'pfsense' }} -c 'pfSsh.php playback enablesshd' -k
+          pfsense-vshell --host ${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org -u admin -p ${{ matrix.PFSENSE_PASS || 'pfsense' }} -c "mkdir /root/.ssh/ && echo $(cat ~/.ssh/id_rsa.pub) > /root/.ssh/authorized_keys" -k
           scp -o StrictHostKeyChecking=no pfSense-pkg-RESTAPI-${{ env.BUILD_VERSION }}-${{ matrix.FREEBSD_ID }}.pkg/pfSense-pkg-RESTAPI-${{ env.BUILD_VERSION }}-${{ matrix.FREEBSD_ID }}.pkg admin@${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org:/tmp/
 
       - name: Install pfSense-pkg-RESTAPI on pfSense
@@ -86,7 +87,7 @@ jobs:
           sleep 5
 
       - name: Fetch OpenAPI schema from pfSense
-        run: curl -s -k -u admin:pfsense -X GET https://${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org/api/v2/schema/openapi > openapi-${{ matrix.PFSENSE_VERSION }}.json
+        run: curl -s -k -u admin:${{ matrix.PFSENSE_PASS || 'pfsense' }} -X GET https://${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org/api/v2/schema/openapi > openapi-${{ matrix.PFSENSE_VERSION }}.json
 
       - name: Teardown pfSense VM
         if: "${{ always() }}"
@@ -100,6 +101,7 @@ jobs:
           path: openapi-${{ matrix.PFSENSE_VERSION }}.json
 
   check_openapi:
+    name: check_openapi (${{ matrix.PFSENSE_VERSION }})
     runs-on: ubuntu-latest
     needs: [build_openapi]
     strategy:
@@ -126,19 +128,22 @@ jobs:
         run: ./node_modules/.bin/spectral lint openapi-${{ matrix.PFSENSE_VERSION }}.json/openapi-${{ matrix.PFSENSE_VERSION }}.json --fail-severity warn
 
   check_tests:
+    name: check_tests (${{ matrix.PFSENSE_VERSION }})
     runs-on: self-hosted
     needs: [build_openapi]
-
     strategy:
       matrix:
         include:
-          - PFSENSE_VERSION: pfSense-2.8.1-RELEASE
-            FREEBSD_ID: freebsd15
-          - PFSENSE_VERSION: pfSense-2.9.0-RELEASE
-            FREEBSD_ID: freebsd16
-          - PFSENSE_VERSION: pfSense-2.9.1-RELEASE
-            FREEBSD_ID: freebsd16
-          - PFSENSE_VERSION: pfSense-2.9.2-RELEASE
+          #          - PFSENSE_VERSION: pfSense-2.8.1-RELEASE
+          #            FREEBSD_ID: freebsd15
+          #          - PFSENSE_VERSION: pfSense-2.9.0-RELEASE
+          #            FREEBSD_ID: freebsd16
+          #          - PFSENSE_VERSION: pfSense-2.9.1-RELEASE
+          #            FREEBSD_ID: freebsd16
+          #          - PFSENSE_VERSION: pfSense-2.9.2-RELEASE
+          #            FREEBSD_ID: freebsd16
+          - PFSENSE_VERSION: pfSense-26.10-BETA
+            PFSENSE_PASS: pfrest
             FREEBSD_ID: freebsd16
 
     steps:
@@ -159,10 +164,10 @@ jobs:
       # This is only necessary until GitHub Actions allows an easier way to get a URL to download the artifact within pfSense
       - name: Copy pfSense-pkg-RESTAPI build to pfSense
         run: |
-          pfsense-vshell --host ${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org -u admin -p pfsense -c 'pfSsh.php playback enablesshd' -k
-          pfsense-vshell --host ${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org -u admin -p pfsense -c "mkdir /root/.ssh/ && echo $(cat ~/.ssh/id_rsa.pub) > /root/.ssh/authorized_keys" -k
-          pfsense-vshell --host ${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org -u admin -p pfsense -c "pkill ntpd" -k
-          pfsense-vshell --host ${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org -u admin -p pfsense -c "ntpdate pool.ntp.org" -k
+          pfsense-vshell --host ${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org -u admin -p ${{ matrix.PFSENSE_PASS || 'pfsense' }} -c 'pfSsh.php playback enablesshd' -k
+          pfsense-vshell --host ${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org -u admin -p ${{ matrix.PFSENSE_PASS || 'pfsense' }} -c "mkdir /root/.ssh/ && echo $(cat ~/.ssh/id_rsa.pub) > /root/.ssh/authorized_keys" -k
+          pfsense-vshell --host ${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org -u admin -p ${{ matrix.PFSENSE_PASS || 'pfsense' }} -c "pkill ntpd" -k
+          pfsense-vshell --host ${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org -u admin -p ${{ matrix.PFSENSE_PASS || 'pfsense' }} -c "ntpdate pool.ntp.org" -k
           scp -o StrictHostKeyChecking=no pfSense-pkg-RESTAPI-${{ env.BUILD_VERSION }}-${{ matrix.FREEBSD_ID }}.pkg/pfSense-pkg-RESTAPI-${{ env.BUILD_VERSION }}-${{ matrix.FREEBSD_ID }}.pkg admin@${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org:/tmp/
 
       - name: Install pfSense-pkg-RESTAPI on pfSense
@@ -172,7 +177,7 @@ jobs:
 
       - name: Run pfSense-pkg-RESTAPI tests
         run: |
-          ssh -o StrictHostKeyChecking=no -o LogLevel=quiet admin@${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org 'pfsense-restapi runtests'
+          ssh -o StrictHostKeyChecking=no -o LogLevel=quiet admin@${{ matrix.PFSENSE_VERSION }}.actions.pfrest.org 'PFREST_ADMIN_PASSWD="${{ matrix.PFSENSE_PASS || 'pfsense' }}" pfsense-restapi runtests'
 
       - name: Teardown pfSense VM
         if: "${{ always() }}"

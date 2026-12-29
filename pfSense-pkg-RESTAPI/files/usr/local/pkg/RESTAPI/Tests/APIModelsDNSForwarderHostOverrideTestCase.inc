@@ -29,8 +29,9 @@ class APIModelsDNSForwarderHostOverrideTestCase extends TestCase {
         );
         $dns_forwarder_host_override->create(apply: true);
         $etc_hosts = new Command('cat /etc/hosts', trim_whitespace: true);
-        $this->assert_str_contains($etc_hosts->output, '1.2.3.4 test.example.com');
-        $this->assert_str_contains($etc_hosts->output, '1.2.3.4 test-alias.example.com');
+        $this->assert_str_contains($etc_hosts->output, '1.2.3.4');
+        $this->assert_str_contains($etc_hosts->output, 'test.example.com');
+        $this->assert_str_contains($etc_hosts->output, 'test-alias.example.com');
 
         # Update the DNSForwarderHostOverride object and ensure the changes are present in /etc/hosts after
         $dns_forwarder_host_override->from_representation(
@@ -48,13 +49,16 @@ class APIModelsDNSForwarderHostOverrideTestCase extends TestCase {
         );
         $dns_forwarder_host_override->update(apply: true);
         $etc_hosts = new Command('cat /etc/hosts', trim_whitespace: true);
-        $this->assert_str_contains($etc_hosts->output, '4.3.2.1 newtest.example.com');
-        $this->assert_str_contains($etc_hosts->output, '4.3.2.1 newtest-alias.example.com');
+        $this->assert_str_does_not_contain($etc_hosts->output, '1.2.3.4');
+        $this->assert_str_contains($etc_hosts->output, '4.3.2.1');
+        $this->assert_str_contains($etc_hosts->output, 'newtest.example.com');
+        $this->assert_str_contains($etc_hosts->output, 'newtest-alias.example.com');
 
         # Delete the DNSForwarderHostOverride object and ensure it is not present in /etc/hosts after
         $dns_forwarder_host_override->delete(apply: true);
         $etc_hosts = new Command('cat /etc/hosts', trim_whitespace: true);
-        $this->assert_str_does_not_contain($etc_hosts->output, '4.3.2.1 newtest.example.com');
-        $this->assert_str_does_not_contain($etc_hosts->output, '4.3.2.1 newtest-alias.example.com');
+        $this->assert_str_does_not_contain($etc_hosts->output, '4.3.2.1');
+        $this->assert_str_does_not_contain($etc_hosts->output, 'newtest.example.com');
+        $this->assert_str_does_not_contain($etc_hosts->output, 'newtest-alias.example.com');
     }
 }

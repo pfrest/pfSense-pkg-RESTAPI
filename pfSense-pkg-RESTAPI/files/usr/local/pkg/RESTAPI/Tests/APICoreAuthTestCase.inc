@@ -45,7 +45,7 @@ class APICoreAuthTestCase extends TestCase {
 
         # Mock successful auth by manually setting the basic auth headers
         $_SERVER['PHP_AUTH_USER'] = 'admin';
-        $_SERVER['PHP_AUTH_PW'] = 'pfsense';
+        $_SERVER['PHP_AUTH_PW'] = $this->env['PFREST_ADMIN_PASSWD'];
 
         # Ensure authentication is successful and values were populated
         $this->assert_is_true($auth->authenticate());
@@ -149,7 +149,7 @@ class APICoreAuthTestCase extends TestCase {
         $api_settings->log_successful_auth->value = true;
         $api_settings->update();
         $_SERVER['PHP_AUTH_USER'] = 'admin';
-        $_SERVER['PHP_AUTH_PW'] = 'pfsense';
+        $_SERVER['PHP_AUTH_PW'] = $this->env['PFREST_ADMIN_PASSWD'];
         file_put_contents('/var/log/auth.log', '');
         $auth = new BasicAuth();
         $auth->ip_address = '1.2.3.4';
@@ -254,7 +254,7 @@ class APICoreAuthTestCase extends TestCase {
             callable: function () {
                 # Simulate a user using basic auth with good credentials but bad privileges
                 $_SERVER['PHP_AUTH_USER'] = 'admin';
-                $_SERVER['PHP_AUTH_PW'] = 'pfsense';
+                $_SERVER['PHP_AUTH_PW'] = $this->env['PFREST_ADMIN_PASSWD'];
                 Auth::attempt_multi_auth(auth_classes: ['BasicAuth', 'JWTAuth'], required_privileges: ['missing-priv']);
             },
         );
@@ -264,7 +264,7 @@ class APICoreAuthTestCase extends TestCase {
             callable: function () {
                 # Perform authentication with good BasicAuth but bad JWTAuth and KeyAuth
                 $_SERVER['PHP_AUTH_USER'] = 'admin';
-                $_SERVER['PHP_AUTH_PW'] = 'pfsense';
+                $_SERVER['PHP_AUTH_PW'] = $this->env['PFREST_ADMIN_PASSWD'];
                 Auth::attempt_multi_auth(auth_classes: ['BasicAuth', 'JWTAuth', 'KeyAuth']);
 
                 # Perform authentication with good JWTAuth but bad BasicAuth and KeyAuth

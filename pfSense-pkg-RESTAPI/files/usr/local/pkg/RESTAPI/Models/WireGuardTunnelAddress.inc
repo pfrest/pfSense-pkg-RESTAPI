@@ -23,7 +23,6 @@ class WireGuardTunnelAddress extends Model {
         $this->parent_model_class = 'WireGuardTunnel';
         $this->config_path = 'addresses/row';
         $this->verbose_name = 'WireGuard Tunnel Address';
-        $this->packages = ['pfSense-pkg-WireGuard'];
         $this->package_includes = ['wireguard/includes/wg_service.inc', 'wireguard/includes/wg.inc'];
         $this->unique_together_fields = ['address', 'mask'];
 
