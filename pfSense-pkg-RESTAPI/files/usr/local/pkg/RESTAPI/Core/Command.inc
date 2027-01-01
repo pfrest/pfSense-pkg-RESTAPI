@@ -56,6 +56,12 @@ class Command {
     public bool $escape_pipe = true;
 
     /**
+     * @var bool $raw_output When true, capture stdout/stderr bytes without line splitting so trailing newlines are
+     * preserved (e.g. for byte-exact file reads). Defaults to false to retain legacy exec()-based output formatting.
+     */
+    public bool $raw_output = false;
+
+    /**
      * Defines the Command object including the shell command to execute and optional modifiers. Note: By default,
      * the command output will redirect stderr to stdout so error message will be included in the output.
      * @param string $command The shell command to execute.
@@ -67,6 +73,7 @@ class Command {
      * @param string $pipe An optional command string to pipe the output of $command into. Escaped independently
      * according to $escape_pipe.
      * @param bool $escape_pipe Whether to automatically escape the tokens of the $pipe command. Defaults to true.
+     * @param bool $raw_output Capture command output bytes verbatim, preserving trailing newlines.
      * @return Command Returns this object containing the results of the executed command. Note: the object returned
      * cannot be used to initiate new commands. A new Command object should be created for any additional commands.
      */
@@ -77,6 +84,7 @@ class Command {
         bool $escape = true,
         string $pipe = '',
         bool $escape_pipe = true,
+        bool $raw_output = false,
     ) {
         $this->command = $command;
         $this->trim_whitespace = $trim_whitespace;
@@ -84,6 +92,7 @@ class Command {
         $this->escape = $escape;
         $this->pipe = $pipe;
         $this->escape_pipe = $escape_pipe;
+        $this->raw_output = $raw_output;
         $this->run_command();
         return $this;
     }
@@ -145,12 +154,51 @@ class Command {
             $safe_command = "$safe_command | $safe_pipe";
         }
 
-        exec(command: "$safe_command $this->redirect", output: $raw_output, result_code: $this->result_code);
-        $this->output = implode(PHP_EOL, $raw_output);
+        if ($this->raw_output) {
+            $this->capture_raw_output("$safe_command $this->redirect");
+        } else {
+            exec(command: "$safe_command $this->redirect", output: $raw_output, result_code: $this->result_code);
+            $this->output = implode(PHP_EOL, $raw_output);
+        }
 
         # Normalize output's whitespace if requested
         if ($this->trim_whitespace) {
             $this->output = preg_replace('/\s+/', ' ', $this->output);
         }
+    }
+
+    /**
+     * Captures command stdout/stderr as raw bytes via proc_open so trailing newlines are preserved.
+     * @param string $full_command The shell command to execute, including any redirect suffix.
+     */
+    private function capture_raw_output(string $full_command): void {
+        $full_command = trim($full_command);
+        $descriptors = [
+            0 => ['pipe', 'r'],
+            1 => ['pipe', 'w'],
+            2 => ['pipe', 'w'],
+        ];
+        $process = proc_open($full_command, $descriptors, $pipes);
+
+        if (!is_resource($process)) {
+            $this->output = '';
+            $this->result_code = -1;
+            return;
+        }
+
+        fclose($pipes[0]);
+        $this->output = stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+
+        # When stderr is not redirected to stdout, include it in output (legacy exec() behaviour used 2>&1 by default)
+        if ($this->redirect !== '2>&1') {
+            $stderr = stream_get_contents($pipes[2]);
+            if ($stderr !== '') {
+                $this->output .= $stderr;
+            }
+        }
+        fclose($pipes[2]);
+
+        $this->result_code = proc_close($process);
     }
 }

@@ -16,7 +16,7 @@ class APIModelsCommandPromptTestCase extends TestCase {
         # Set the command to run and ensure the command is correctly executed using the create() method.
         $test_cmd->command->value = "echo 'test'";
         $test_cmd->create();
-        $this->assert_equals($test_cmd->output->value, 'test');
+        $this->assert_equals($test_cmd->output->value, "test\n");
         $this->assert_equals($test_cmd->result_code->value, 0);
 
         # Set another command to run and ensure the command is correctly executed using the create() method.

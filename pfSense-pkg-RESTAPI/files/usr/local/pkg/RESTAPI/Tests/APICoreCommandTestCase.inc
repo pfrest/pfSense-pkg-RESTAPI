@@ -288,4 +288,22 @@ class APICoreCommandTestCase extends TestCase {
         $this->assert_equals($cmd->pipe, 'grep hello');
         $this->assert_is_false($cmd->escape_pipe);
     }
+
+    /**
+     * Checks that Command output preserves a trailing newline when reading file contents (e.g. via cat), so byte-exact
+     * hashes match the on-disk file (#973).
+     */
+    public function test_command_preserves_trailing_newline_for_file_cat(): void {
+        $path = '/tmp/restapi_cmd_trailing_nl_' . getmypid() . '.txt';
+        $content = "<?xml version=\"1.0\"?>\n<root/>\n";
+        file_put_contents($path, $content);
+
+        try {
+            $cmd = new Command(command: "cat $path", escape: false, raw_output: true);
+            $this->assert_equals(hash('sha256', $cmd->output), hash('sha256', $content));
+            $this->assert_equals($cmd->result_code, 0);
+        } finally {
+            @unlink($path);
+        }
+    }
 }
