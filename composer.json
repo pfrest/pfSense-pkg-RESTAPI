@@ -1,6 +1,6 @@
 {
   "require": {
-    "firebase/php-jwt": "v7.2.*",
+    "firebase/php-jwt": "v7.3.*",
     "webonyx/graphql-php": "^15.13"
   }
 }
